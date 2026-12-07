@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="140" viewBox="0 0 960 140">
+  <rect width="960" height="140" rx="12" fill="#0f172a"/>
+  <text x="32" y="55" fill="#ffffff" font-family="Segoe UI, Arial, sans-serif" font-size="24" font-weight="700">
+    AI Document Summarizer &amp; Question Answering Tool
+  </text>
+  <text x="32" y="88" fill="#93c5fd" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+    Upload -&gt; Parse -&gt; Clean -&gt; Chunk -&gt; Embed -&gt; Vector DB -&gt; Retrieve -&gt; QA -&gt; Citations
+  </text>
+  <text x="32" y="114" fill="#cbd5e1" font-family="Segoe UI, Arial, sans-serif" font-size="12">
+    Supports PDF &amp; TXT | Preserves Page Numbers, Line Ranges &amp; Metadata | Scanned PDF OCR Detection
+  </text>
+</svg>

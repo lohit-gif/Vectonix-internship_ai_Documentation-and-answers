@@ -1,0 +1,240 @@
+{
+  "benchmark_name": "Milestone 4 Five-Paper Technical Evaluation Benchmark",
+  "papers": [
+    {
+      "paper_id": "paper_1_transformer",
+      "paper_name": "Attention Is All You Need",
+      "file_name": "attention_is_all_you_need.pdf",
+      "arxiv_id": "arXiv:1706.03762v7",
+      "authors": "Ashish Vaswani, Noam Shazeer, Niki Parmar, Jakob Uszkoreit, Llion Jones, Aidan N. Gomez, Lukasz Kaiser, Illia Polosukhin",
+      "research_topic": "Transformer Sequence Transduction Architecture & Self-Attention",
+      "reference_summary": "The dominant sequence transduction models are based on complex recurrent or convolutional neural networks that include an encoder and a decoder. The best performing models also connect the encoder and decoder through an attention mechanism. We propose a new simple network architecture, the Transformer, based solely on attention mechanisms, dispensing with recurrence and convolutions entirely. Experiments on two machine translation tasks show these models to be superior in quality while being more parallelizable and requiring significantly less time to train. Our model achieves 28.4 BLEU on the WMT 2014 English-to-German translation task, improving over the existing best results, including ensembles, by over 2 BLEU. On the WMT 2014 English-to-French translation task, our model establishes a new single-model state-of-the-art BLEU score of 41.8 after training for 3.5 days on eight GPUs, a small fraction of the training costs of the best models from the literature. We show that the Transformer generalizes well to other tasks by applying it successfully to English constituency parsing both with large and limited training data.",
+      "questions": [
+        {
+          "question_id": "p1_q1",
+          "question": "What is the Transformer network architecture based on and what does it dispense with?",
+          "is_answerable": true,
+          "expected_answer": "The Transformer is based solely on attention mechanisms, dispensing with recurrence and convolutions entirely.",
+          "relevant_pages": [1],
+          "expected_keywords": ["Transformer", "attention", "recurrence", "convolutions"],
+          "relevant_passage": "We propose a new simple network architecture, the Transformer, based solely on attention mechanisms, dispensing with recurrence and convolutions entirely."
+        },
+        {
+          "question_id": "p1_q2",
+          "question": "What BLEU score does the Transformer model achieve on the WMT 2014 English-to-German translation task?",
+          "is_answerable": true,
+          "expected_answer": "The Transformer achieves 28.4 BLEU on the WMT 2014 English-to-German translation task.",
+          "relevant_pages": [1],
+          "expected_keywords": ["28.4", "BLEU", "WMT", "2014"],
+          "relevant_passage": "Our model achieves 28.4 BLEU on the WMT 2014 Englishto-German translation task, improving over the existing best results, including ensembles, by over 2 BLEU."
+        },
+        {
+          "question_id": "p1_q3",
+          "question": "How many identical layers compose the encoder stack in the Transformer model architecture?",
+          "is_answerable": true,
+          "expected_answer": "The encoder is composed of a stack of N = 6 identical layers.",
+          "relevant_pages": [3],
+          "expected_keywords": ["encoder", "stack", "identical"],
+          "relevant_passage": "3.1 Encoder and Decoder Stacks Encoder: The encoder is composed of a stack of N= 6 identical layers."
+        },
+        {
+          "question_id": "p1_q4",
+          "question": "What is the battery consumption in milliwatts of the Transformer on mobile ARM smartphones in 2024?",
+          "is_answerable": false,
+          "expected_answer": "I couldn't find sufficient information to answer this question from the uploaded document.",
+          "relevant_pages": [],
+          "expected_keywords": [],
+          "relevant_passage": ""
+        }
+      ]
+    },
+    {
+      "paper_id": "paper_2_bert",
+      "paper_name": "BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding",
+      "file_name": "bert_devlin_2018.pdf",
+      "arxiv_id": "arXiv:1810.04805v2",
+      "authors": "Jacob Devlin, Ming-Wei Chang, Kenton Lee, Kristina Toutanova",
+      "research_topic": "Deep Bidirectional Transformer Pre-training (MLM & NSP)",
+      "reference_summary": "We introduce a new language representation model called BERT, which stands for Bidirectional Encoder Representations from Transformers. Unlike recent language representation models, BERT is designed to pretrain deep bidirectional representations from unlabeled text by jointly conditioning on both left and right context in all layers. As a result, the pre-trained BERT model can be finetuned with just one additional output layer to create state-of-the-art models for a wide range of tasks, such as question answering and language inference, without substantial task-specific architecture modifications. BERT is conceptually simple and empirically powerful. It obtains new state-of-the-art results on eleven natural language processing tasks, including pushing the GLUE score to 80.5%, MultiNLI accuracy to 86.7%, SQuAD v1.1 question answering Test F1 to 93.2 and SQuAD v2.0 Test F1 to 83.1.",
+      "questions": [
+        {
+          "question_id": "p2_q1",
+          "question": "What does BERT stand for and how is it designed to pretrain representations?",
+          "is_answerable": true,
+          "expected_answer": "BERT stands for Bidirectional Encoder Representations from Transformers and pretrains deep bidirectional representations from unlabeled text by jointly conditioning on both left and right context in all layers.",
+          "relevant_pages": [1],
+          "expected_keywords": ["Bidirectional", "Encoder", "Transformers", "left", "right"],
+          "relevant_passage": "We introduce a new language representation model called BERT , which stands for Bidirectional Encoder Representations from Transformers. BERT is designed to pretrain deep bidirectional representations from unlabeled text by jointly conditioning on both left and right context in all layers."
+        },
+        {
+          "question_id": "p2_q2",
+          "question": "What pretraining tasks are used alongside the masked language model in BERT?",
+          "is_answerable": true,
+          "expected_answer": "In addition to the masked language model (MLM) objective, BERT uses a next sentence prediction task that jointly pretrains text-pair representations.",
+          "relevant_pages": [2, 3],
+          "expected_keywords": ["masked", "next", "sentence", "prediction"],
+          "relevant_passage": "In addition to the masked language model, we also use a next sentence prediction task that jointly pretrains text-pair representations."
+        },
+        {
+          "question_id": "p2_q3",
+          "question": "What GLUE score and SQuAD v1.1 Test F1 score did BERT achieve?",
+          "is_answerable": true,
+          "expected_answer": "BERT pushed the GLUE score to 80.5% and SQuAD v1.1 question answering Test F1 to 93.2.",
+          "relevant_pages": [1],
+          "expected_keywords": ["GLUE", "80.5", "SQuAD", "93.2"],
+          "relevant_passage": "including pushing the GLUE score to 80.5% (7.7% point absolute improvement), MultiNLI accuracy to 86.7% (4.6% absolute improvement), SQuAD v1.1 question answering Test F1 to 93.2"
+        },
+        {
+          "question_id": "p2_q4",
+          "question": "What was the total electricity invoice in dollars for pretraining BERT?",
+          "is_answerable": false,
+          "expected_answer": "I couldn't find sufficient information to answer this question from the uploaded document.",
+          "relevant_pages": [],
+          "expected_keywords": [],
+          "relevant_passage": ""
+        }
+      ]
+    },
+    {
+      "paper_id": "paper_3_dpr",
+      "paper_name": "Dense Passage Retrieval for Open-Domain Question Answering",
+      "file_name": "dpr_karpukhin_2020.pdf",
+      "arxiv_id": "arXiv:2004.04906v3",
+      "authors": "Vladimir Karpukhin, Barlas Oguz, Sewon Min, Patrick Lewis, Ledell Wu, Sergey Edunov, Danqi Chen, Wen-tau Yih",
+      "research_topic": "Dense Dual-Encoder Passage Retrieval for Open-Domain QA",
+      "reference_summary": "Open-domain question answering relies on efficient passage retrieval to select candidate contexts, where traditional sparse vector space models, such as TF-IDF or BM25, are the de facto method. In this work, we show that retrieval can be practically implemented using dense representations alone, where embeddings are learned from a small number of questions and passages by a simple dual-encoder framework. When evaluated on a wide range of open-domain QA datasets, our dense retriever outperforms a strong Lucene-BM25 system greatly by 9%-19% absolute in terms of top-20 passage retrieval accuracy, and helps our end-to-end QA system establish new state-of-the-art on multiple open-domain QA benchmarks.",
+      "questions": [
+        {
+          "question_id": "p3_q1",
+          "question": "By how much does the dense retriever outperform Lucene-BM25 in top-20 passage retrieval accuracy?",
+          "is_answerable": true,
+          "expected_answer": "The dense retriever outperforms a strong Lucene-BM25 system by 9%-19% absolute in terms of top-20 passage retrieval accuracy.",
+          "relevant_pages": [1],
+          "expected_keywords": ["9%-19%", "top-20", "retrieval", "accuracy"],
+          "relevant_passage": "our dense retriever outperforms a strong LuceneBM25 system greatly by 9%-19% absolute in terms of top-20 passage retrieval accuracy"
+        },
+        {
+          "question_id": "p3_q2",
+          "question": "How does DPR define the similarity between a question and a passage at run-time?",
+          "is_answerable": true,
+          "expected_answer": "DPR defines similarity between the question and the passage using the dot product of their encoder vectors.",
+          "relevant_pages": [3],
+          "expected_keywords": ["similarity", "question", "passage", "dot", "product"],
+          "relevant_passage": "We define the similarity between the question and the passage using the dot product of their vectors: sim(q;p) = EQ(q)^T EP(p)"
+        },
+        {
+          "question_id": "p3_q3",
+          "question": "How do passages retrieved by BM25 and DPR differ qualitatively?",
+          "is_answerable": true,
+          "expected_answer": "Term-matching methods like BM25 are sensitive to selective keywords and phrases, while DPR captures lexical variations or semantic relationships better.",
+          "relevant_pages": [7],
+          "expected_keywords": ["BM25", "keywords", "lexical", "semantic"],
+          "relevant_passage": "Term-matching methods like BM25 are sensitive to highly selective keywords and phrases, while DPR captures lexical variations or semantic relationships better."
+        },
+        {
+          "question_id": "p3_q4",
+          "question": "Which relational SQL database server brand did DPR deploy in production?",
+          "is_answerable": false,
+          "expected_answer": "I couldn't find sufficient information to answer this question from the uploaded document.",
+          "relevant_pages": [],
+          "expected_keywords": [],
+          "relevant_passage": ""
+        }
+      ]
+    },
+    {
+      "paper_id": "paper_4_lora",
+      "paper_name": "LoRA: Low-Rank Adaptation of Large Language Models",
+      "file_name": "lora_hu_2021.pdf",
+      "arxiv_id": "arXiv:2106.09685v2",
+      "authors": "Edward Hu, Yelong Shen, Phillip Wallis, Zeyuan Allen-Zhu, Yuanzhi Li, Shean Wang, Lu Wang, Weizhu Chen",
+      "research_topic": "Parameter-Efficient Low-Rank Adaptation of Large Language Models",
+      "reference_summary": "We propose Low-Rank Adaptation, or LoRA, which freezes the pretrained model weights and injects trainable rank decomposition matrices into each layer of the Transformer architecture, greatly reducing the number of trainable parameters for downstream tasks. Compared to GPT-3 175B fine-tuned with Adam, LoRA can reduce the number of trainable parameters by 10,000 times and the GPU memory requirement by 3 times. LoRA performs on-par or better than fine-tuning in model quality on RoBERTa, DeBERTa, GPT-2, and GPT-3, despite having fewer trainable parameters, a higher training throughput, and, unlike adapters, no additional inference latency.",
+      "questions": [
+        {
+          "question_id": "p4_q1",
+          "question": "How does LoRA reduce trainable parameters in Transformer layers?",
+          "is_answerable": true,
+          "expected_answer": "LoRA freezes the pretrained model weights and injects trainable rank decomposition matrices into each layer of the Transformer architecture.",
+          "relevant_pages": [1],
+          "expected_keywords": ["freezes", "pretrained", "rank", "decomposition", "Transformer"],
+          "relevant_passage": "We propose Low-RankAdaptation, or LoRA, which freezes the pretrained model weights and injects trainable rank decomposition matrices into each layer of the Transformer architecture, greatly reducing the number of trainable parameters for downstream tasks."
+        },
+        {
+          "question_id": "p4_q2",
+          "question": "How much does LoRA reduce trainable parameters and GPU memory on GPT-3 175B compared to Adam fine-tuning?",
+          "is_answerable": true,
+          "expected_answer": "LoRA reduces the number of trainable parameters by 10,000 times and the GPU memory requirement by 3 times compared to GPT-3 175B fine-tuned with Adam.",
+          "relevant_pages": [1],
+          "expected_keywords": ["10,000", "GPU", "memory", "GPT-3"],
+          "relevant_passage": "Compared to GPT-3 175B fine-tuned with Adam, LoRA can reduce the number of trainable parameters by 10,000 times and the GPU memory requirement by 3 times."
+        },
+        {
+          "question_id": "p4_q3",
+          "question": "Does LoRA introduce additional inference latency compared to a fine-tuned model?",
+          "is_answerable": true,
+          "expected_answer": "No, LoRA guarantees no additional inference latency compared to a fine-tuned model by construction.",
+          "relevant_pages": [1, 5],
+          "expected_keywords": ["latency", "inference", "additional"],
+          "relevant_passage": "guarantees that we do not introduce any additional latency during inference compared to a fine-tuned model by construction."
+        },
+        {
+          "question_id": "p4_q4",
+          "question": "What Streamlit CSS color palette does LoRA recommend for web applications?",
+          "is_answerable": false,
+          "expected_answer": "I couldn't find sufficient information to answer this question from the uploaded document.",
+          "relevant_pages": [],
+          "expected_keywords": [],
+          "relevant_passage": ""
+        }
+      ]
+    },
+    {
+      "paper_id": "paper_5_rag",
+      "paper_name": "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks",
+      "file_name": "rag_lewis_2020.pdf",
+      "arxiv_id": "arXiv:2005.11401v4",
+      "authors": "Patrick Lewis, Ethan Perez, Aleksandra Piktus, Fabio Petroni, Vladimir Karpukhin, Naman Goyal, Heinrich Kuttler, Mike Lewis, Wen-tau Yih, Tim Rocktaschel, Sebastian Riedel, Douwe Kiela",
+      "research_topic": "Retrieval-Augmented Generation with Parametric and Non-Parametric Memory",
+      "reference_summary": "We explore a general-purpose fine-tuning recipe for retrieval-augmented generation (RAG) — models which combine pre-trained parametric and non-parametric memory for language generation. We introduce RAG models where the parametric memory is a pre-trained seq2seq model and the non-parametric memory is a dense vector index of Wikipedia, accessed with a pre-trained neural retriever. We compare two RAG formulations, one which conditions on the same retrieved passages across the whole generated sequence, and another which can use different passages per token. We fine-tune and evaluate our models on a wide range of knowledge-intensive NLP tasks and set the state of the art on three open domain QA tasks, outperforming parametric seq2seq models and task-speciﬁc retrieve-and-extract architectures.",
+      "questions": [
+        {
+          "question_id": "p5_q1",
+          "question": "What parametric memory and non-parametric memory do RAG models combine?",
+          "is_answerable": true,
+          "expected_answer": "RAG models combine a pre-trained seq2seq parametric memory with a non-parametric dense vector index of Wikipedia accessed with a pre-trained neural retriever.",
+          "relevant_pages": [1],
+          "expected_keywords": ["parametric", "seq2seq", "Wikipedia", "retriever"],
+          "relevant_passage": "We introduce RAG models where the parametric memory is a pre-trained seq2seq model and the non-parametric memory is a dense vector index of Wikipedia, accessed with a pre-trained neural retriever."
+        },
+        {
+          "question_id": "p5_q2",
+          "question": "What two RAG formulations do the authors compare?",
+          "is_answerable": true,
+          "expected_answer": "One formulation conditions on the same retrieved passages across the whole generated sequence, and another can use different passages per token.",
+          "relevant_pages": [1],
+          "expected_keywords": ["formulations", "passages", "sequence", "token"],
+          "relevant_passage": "We compare two RAG formulations, one which conditions on the same retrieved passages across the whole generated sequence, and another which can use different passages per token."
+        },
+        {
+          "question_id": "p5_q3",
+          "question": "What downsides do pre-trained neural language models have without access to external memory?",
+          "is_answerable": true,
+          "expected_answer": "They cannot easily expand or revise their memory, cannot straightforwardly provide insight into their predictions, and may produce hallucinations.",
+          "relevant_pages": [1],
+          "expected_keywords": ["expand", "revise", "memory", "hallucinations"],
+          "relevant_passage": "They cannot easily expand or revise their memory, can't straightforwardly provide insight into their predictions, and may produce hallucinations"
+        },
+        {
+          "question_id": "p5_q4",
+          "question": "What AES-256 encryption key rotation schedule does RAG use for user passwords?",
+          "is_answerable": false,
+          "expected_answer": "I couldn't find sufficient information to answer this question from the uploaded document.",
+          "relevant_pages": [],
+          "expected_keywords": [],
+          "relevant_passage": ""
+        }
+      ]
+    }
+  ]
+}
