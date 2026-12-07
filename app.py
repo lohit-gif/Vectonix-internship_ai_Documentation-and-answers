@@ -24,15 +24,15 @@ _EXEC_ICONS = {
 }
 _NOT_STATED = "Not explicitly stated in the provided document."
 
-_NAV_PAGES = [
-    "Home Dashboard",
-    "Document Upload",
-    "Document Summary",
-    "Key Takeaways",
-    "Ask AI",
-    "Citation Viewer",
-    "Document History",
-    "About Project",
+_NAV_ITEMS: list[tuple[str, str, str]] = [
+    ("Home Dashboard", "🏠", "Home"),
+    ("Document Upload", "📤", "Upload"),
+    ("Document Summary", "📑", "Summary"),
+    ("Key Takeaways", "💡", "Takeaways"),
+    ("Ask AI", "🤖", "Ask AI"),
+    ("Citation Viewer", "🔍", "Citations"),
+    ("Document History", "📜", "History"),
+    ("About Project", "ℹ️", "About"),
 ]
 
 
@@ -72,17 +72,74 @@ def get_pipeline() -> RAGPipeline:
 
 
 def _navigate_to(page_name: str) -> None:
-    st.session_state["nav_page"] = page_name
+    st.session_state["active_page"] = page_name
 
 
-def _section_header(title: str, subtitle: str) -> None:
-    st.markdown(
-        f'<div class="section-header"><div>'
-        f'<div class="section-title">{html.escape(title)}</div>'
-        f'<div class="section-subtitle">{html.escape(subtitle)}</div>'
-        f"</div></div>",
-        unsafe_allow_html=True,
-    )
+def _section_header(title: str, subtitle: str, show_back_home: bool = True) -> None:
+    if show_back_home:
+        col_title, col_back = st.columns([5, 1.3])
+        col_title.markdown(
+            f'<div class="section-header"><div>'
+            f'<div class="section-title">{html.escape(title)}</div>'
+            f'<div class="section-subtitle">{html.escape(subtitle)}</div>'
+            f"</div></div>",
+            unsafe_allow_html=True,
+        )
+        col_back.button(
+            "← Home",
+            key=f"back_home_{title}",
+            use_container_width=True,
+            on_click=_navigate_to,
+            args=("Home Dashboard",),
+        )
+    else:
+        st.markdown(
+            f'<div class="section-header"><div>'
+            f'<div class="section-title">{html.escape(title)}</div>'
+            f'<div class="section-subtitle">{html.escape(subtitle)}</div>'
+            f"</div></div>",
+            unsafe_allow_html=True,
+        )
+
+
+def _render_top_navbar(pipeline: RAGPipeline, current_page: str) -> None:
+    """Render an always-visible horizontal navigation bar with a 3-dots menu."""
+    primary_pages = _NAV_ITEMS[:6]
+    cols = st.columns([1.0, 1.0, 1.08, 1.12, 0.98, 1.08, 0.55])
+
+    for col, (full_name, icon, short_label) in zip(cols[:6], primary_pages):
+        is_active = current_page == full_name
+        col.button(
+            f"{icon} {short_label}",
+            key=f"topnav_{full_name}",
+            type="primary" if is_active else "secondary",
+            use_container_width=True,
+            on_click=_navigate_to,
+            args=(full_name,),
+        )
+
+    with cols[6]:
+        with st.popover("⋮", use_container_width=True, help="More pages & quick settings"):
+            st.markdown("**More Workspace Pages**")
+            for full_name, icon, _ in _NAV_ITEMS[6:]:
+                is_active = current_page == full_name
+                st.button(
+                    f"{icon} {full_name}",
+                    key=f"popnav_{full_name}",
+                    type="primary" if is_active else "secondary",
+                    use_container_width=True,
+                    on_click=_navigate_to,
+                    args=(full_name,),
+                )
+            st.divider()
+            st.markdown("**Workspace Status**")
+            st.caption(f"Embedder: `{pipeline.embedder.active_backend}`")
+            st.caption(f"Vector Store: `{pipeline.vector_store.backend_name}`")
+            st.caption(f"Indexed Chunks: `{pipeline.vector_db_manager.total_chunks()}`")
+            if st.button("🗑 Clear Ask AI Chat", key="pop_clear_chat", use_container_width=True):
+                st.session_state["chat_messages"] = []
+                st.session_state["chat_turns"] = []
+                st.rerun()
 
 
 def _kpi_card(title: str, value: str | int, subtitle: str, icon: str, accent: str) -> str:
@@ -110,11 +167,11 @@ def _render_home_dashboard(pipeline: RAGPipeline) -> None:
     _section_header(
         "Executive Dashboard",
         "Monitor indexed documents, RAG pipeline health, quick workflows, and recent activity.",
+        show_back_home=False,
     )
     stats = pipeline.db.get_dashboard_stats()
     docs = pipeline.db.list_documents()
 
-    # 1. Top KPI Row
     c1, c2, c3, c4 = st.columns(4)
     c1.markdown(
         _kpi_card("Uploaded Docs", stats["total_documents"], "PDF & TXT sources registered", "📚", "#2563eb"),
@@ -135,7 +192,6 @@ def _render_home_dashboard(pipeline: RAGPipeline) -> None:
 
     st.markdown("<div style='height: 1.1rem;'></div>", unsafe_allow_html=True)
 
-    # 2. Quick Actions Row
     st.markdown("#### Quick Actions")
     qa1, qa2, qa3, qa4 = st.columns(4)
     with qa1:
@@ -169,7 +225,6 @@ def _render_home_dashboard(pipeline: RAGPipeline) -> None:
 
     st.markdown("<div style='height: 1rem;'></div>", unsafe_allow_html=True)
 
-    # 3. Collection Visualization & System Health / Activity
     col_left, col_right = st.columns([1.15, 1.85])
     with col_left:
         llm_status = (
@@ -867,33 +922,12 @@ def main() -> None:
     load_css()
     pipeline = get_pipeline()
 
-    st.session_state.setdefault("nav_page", "Home Dashboard")
+    st.session_state.setdefault("active_page", "Home Dashboard")
     st.session_state.setdefault("summaries_by_doc", {})
     st.session_state.setdefault("chat_messages", [])
     st.session_state.setdefault("chat_turns", [])
 
-    st.markdown(
-        """
-        <div class="hero-card">
-            <div class="hero-top-row">
-                <span class="hero-eyebrow">Document Intelligence Workspace</span>
-                <span class="hero-live-status">&#9679; RAG Engine Active</span>
-            </div>
-            <h1>AI Document Summarizer &amp; Question Answering Tool</h1>
-            <p>
-                Upload multi-page PDFs or text files, generate structured multi-tier executive summaries,
-                and ask questions backed by verifiable page citations and strict refusal safety.
-            </p>
-            <div class="hero-pills">
-                <span class="hero-pill">Page &amp; Line Citations</span>
-                <span class="hero-pill">TextRank Map-Reduce</span>
-                <span class="hero-pill">ChromaDB Vector Search</span>
-                <span class="hero-pill">Refusal-Safe Grounded QA</span>
-            </div>
-        </div>
-        """,
-        unsafe_allow_html=True,
-    )
+    page: str = st.session_state["active_page"]
 
     with st.sidebar:
         st.markdown(
@@ -905,12 +939,17 @@ def main() -> None:
             """,
             unsafe_allow_html=True,
         )
-        page = st.radio(
-            "Workspace",
-            options=_NAV_PAGES,
-            key="nav_page",
-            label_visibility="collapsed",
-        )
+
+        for full_name, icon, _ in _NAV_ITEMS:
+            is_active = page == full_name
+            st.button(
+                f"{icon}  {full_name}",
+                key=f"side_nav_{full_name}",
+                type="primary" if is_active else "secondary",
+                use_container_width=True,
+                on_click=_navigate_to,
+                args=(full_name,),
+            )
 
         st.divider()
         with st.expander("Pipeline Settings", expanded=False):
@@ -940,7 +979,32 @@ def main() -> None:
             f"Store: `{pipeline.vector_store.backend_name}`"
         )
 
+    # Always-accessible top navigation bar + 3-dots menu on every page
+    _render_top_navbar(pipeline, page)
+
     if page == "Home Dashboard":
+        st.markdown(
+            """
+            <div class="hero-card">
+                <div class="hero-top-row">
+                    <span class="hero-eyebrow">Document Intelligence Workspace</span>
+                    <span class="hero-live-status">&#9679; RAG Engine Active</span>
+                </div>
+                <h1>AI Document Summarizer &amp; Question Answering Tool</h1>
+                <p>
+                    Upload multi-page PDFs or text files, generate structured multi-tier executive summaries,
+                    and ask questions backed by verifiable page citations and strict refusal safety.
+                </p>
+                <div class="hero-pills">
+                    <span class="hero-pill">Page &amp; Line Citations</span>
+                    <span class="hero-pill">TextRank Map-Reduce</span>
+                    <span class="hero-pill">ChromaDB Vector Search</span>
+                    <span class="hero-pill">Refusal-Safe Grounded QA</span>
+                </div>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
         _render_home_dashboard(pipeline)
     elif page == "Document Upload":
         _render_document_upload(pipeline, chunk_size, chunk_overlap)

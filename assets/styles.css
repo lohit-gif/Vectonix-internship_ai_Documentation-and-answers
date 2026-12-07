@@ -1,11 +1,9 @@
-/* Professional SaaS Theme & Typography for AI Document Summarizer & QA Tool */
+/* Professional SaaS Theme & Typography for DocIntel AI */
 
-/* Load Plus Jakarta Sans & JetBrains Mono cleanly */
 html, body {
     font-family: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif !important;
 }
 
-/* Apply font globally to text & controls while NEVER overriding Material icon fonts */
 .stApp,
 .stApp p,
 .stApp h1,
@@ -35,17 +33,17 @@ html, body {
     font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace !important;
 }
 
-/* Preserve Streamlit's built-in Material Symbols icons */
+/* Preserve Streamlit Material icons */
 [data-testid="stIconMaterial"],
 .material-symbols-rounded,
 .material-icons {
     font-family: 'Material Symbols Rounded' !important;
 }
 
-/* Hide default developer toolbar & footer for a clean web-app look */
+/* Hide Streamlit deploy/menu chrome while keeping sidebar expand button usable */
 #MainMenu { visibility: hidden; }
 footer { visibility: hidden; }
-[data-testid="stToolbar"] { visibility: hidden; }
+[data-testid="stAppDeployButton"] { display: none !important; }
 header[data-testid="stHeader"] {
     background: transparent !important;
     height: 2.2rem !important;
@@ -53,11 +51,11 @@ header[data-testid="stHeader"] {
 
 /* App Background */
 .stApp {
-    background: linear-gradient(160deg, #eef2ff 0%, #f8fafc 35%, #f1f5f9 100%) !important;
+    background: linear-gradient(160deg, #eef2ff 0%, #f8fafc 38%, #f1f5f9 100%) !important;
 }
 
 .main .block-container {
-    padding-top: 1.1rem !important;
+    padding-top: 0.9rem !important;
     padding-bottom: 3rem !important;
     max-width: 1240px !important;
 }
@@ -69,14 +67,14 @@ section[data-testid="stSidebar"] {
 }
 
 [data-testid="stSidebarHeader"] {
-    padding: 0.65rem 1rem 0.25rem 1rem !important;
+    padding: 0.6rem 1rem 0.2rem 1rem !important;
     height: auto !important;
     min-height: unset !important;
     margin-bottom: 0 !important;
 }
 
 [data-testid="stSidebarUserContent"] {
-    padding-top: 0.25rem !important;
+    padding-top: 0.2rem !important;
 }
 
 section[data-testid="stSidebar"] * {
@@ -100,12 +98,12 @@ section[data-testid="stSidebar"] h4 {
 }
 
 .sidebar-brand {
-    background: linear-gradient(135deg, rgba(37, 99, 235, 0.36) 0%, rgba(79, 70, 229, 0.28) 100%);
+    background: linear-gradient(135deg, rgba(37, 99, 235, 0.4) 0%, rgba(79, 70, 229, 0.3) 100%);
     border: 1px solid rgba(147, 197, 253, 0.35);
     border-radius: 14px;
     padding: 0.9rem 1.05rem;
     margin-top: 0 !important;
-    margin-bottom: 0.9rem;
+    margin-bottom: 0.85rem;
     box-shadow: 0 8px 20px rgba(2, 6, 23, 0.35);
 }
 
@@ -123,30 +121,34 @@ section[data-testid="stSidebar"] h4 {
     font-weight: 500;
 }
 
-section[data-testid="stSidebar"] [data-testid="stRadio"] [role="radiogroup"] {
-    gap: 0.35rem !important;
-    width: 100% !important;
-}
-
-section[data-testid="stSidebar"] [data-testid="stRadio"] label[data-baseweb="radio"] {
-    width: 100% !important;
-    background: rgba(255, 255, 255, 0.04) !important;
-    border: 1px solid rgba(148, 163, 184, 0.14) !important;
+/* Sidebar Nav Buttons */
+section[data-testid="stSidebar"] .stButton > button[kind="secondary"] {
+    background: rgba(255, 255, 255, 0.05) !important;
+    color: #e2e8f0 !important;
+    border: 1px solid rgba(148, 163, 184, 0.15) !important;
     border-radius: 10px !important;
-    padding: 0.5rem 0.8rem !important;
-    margin: 0 !important;
-    transition: all 0.16s ease !important;
+    justify-content: flex-start !important;
+    text-align: left !important;
+    font-weight: 500 !important;
+    padding: 0.48rem 0.85rem !important;
 }
 
-section[data-testid="stSidebar"] [data-testid="stRadio"] label[data-baseweb="radio"]:hover {
-    background: rgba(37, 99, 235, 0.22) !important;
+section[data-testid="stSidebar"] .stButton > button[kind="secondary"]:hover {
+    background: rgba(37, 99, 235, 0.25) !important;
     border-color: rgba(96, 165, 250, 0.55) !important;
+    color: #ffffff !important;
 }
 
-section[data-testid="stSidebar"] [data-testid="stRadio"] label[data-baseweb="radio"]:has(input:checked) {
-    background: linear-gradient(90deg, rgba(37, 99, 235, 0.48) 0%, rgba(79, 70, 229, 0.34) 100%) !important;
-    border-color: #60a5fa !important;
-    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.22) !important;
+section[data-testid="stSidebar"] .stButton > button[kind="primary"] {
+    background: linear-gradient(90deg, #2563eb 0%, #4f46e5 100%) !important;
+    color: #ffffff !important;
+    border: 1px solid #60a5fa !important;
+    border-radius: 10px !important;
+    justify-content: flex-start !important;
+    text-align: left !important;
+    font-weight: 700 !important;
+    padding: 0.48rem 0.85rem !important;
+    box-shadow: 0 6px 14px rgba(37, 99, 235, 0.35) !important;
 }
 
 section[data-testid="stSidebar"] [data-baseweb="select"] > div {
@@ -154,26 +156,27 @@ section[data-testid="stSidebar"] [data-baseweb="select"] > div {
     border-color: rgba(148, 163, 184, 0.3) !important;
 }
 
-/* Primary Buttons */
-.stButton > button[kind="primary"],
-.stFormSubmitButton > button[kind="primary"] {
+/* Main Area Primary & Secondary Buttons */
+.main .stButton > button[kind="primary"],
+.main .stFormSubmitButton > button[kind="primary"] {
     background: linear-gradient(135deg, #2563eb 0%, #4f46e5 100%) !important;
     color: #ffffff !important;
     border: none !important;
     border-radius: 10px !important;
     font-weight: 600 !important;
-    padding: 0.52rem 1.1rem !important;
+    padding: 0.5rem 1rem !important;
     box-shadow: 0 6px 16px rgba(37, 99, 235, 0.24) !important;
     transition: all 0.18s ease !important;
 }
 
-.stButton > button[kind="primary"]:hover,
-.stFormSubmitButton > button[kind="primary"]:hover {
+.main .stButton > button[kind="primary"]:hover,
+.main .stFormSubmitButton > button[kind="primary"]:hover {
     transform: translateY(-1px);
     box-shadow: 0 10px 22px rgba(37, 99, 235, 0.32) !important;
 }
 
-.stButton > button[kind="secondary"] {
+.main .stButton > button[kind="secondary"],
+.main [data-testid="stPopover"] > button {
     background: #ffffff !important;
     color: #1e293b !important;
     border: 1px solid #cbd5e1 !important;
@@ -182,10 +185,22 @@ section[data-testid="stSidebar"] [data-baseweb="select"] > div {
     transition: all 0.16s ease !important;
 }
 
-.stButton > button[kind="secondary"]:hover {
+.main .stButton > button[kind="secondary"]:hover,
+.main [data-testid="stPopover"] > button:hover {
     border-color: #2563eb !important;
     color: #2563eb !important;
     background: #eff6ff !important;
+}
+
+/* Top Navbar Wrapper */
+.topnav-wrap {
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(10px);
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 0.55rem 0.75rem 0.25rem 0.75rem;
+    margin-bottom: 1rem;
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.05);
 }
 
 /* Hero Banner */
@@ -196,7 +211,7 @@ section[data-testid="stSidebar"] [data-baseweb="select"] > div {
     color: #f8fafc;
     padding: 1.65rem 2rem;
     border-radius: 20px;
-    margin-bottom: 1.4rem;
+    margin-bottom: 1.35rem;
     border: 1px solid rgba(191, 219, 254, 0.28);
     box-shadow: 0 20px 40px -15px rgba(15, 23, 42, 0.32);
 }
@@ -249,7 +264,7 @@ section[data-testid="stSidebar"] [data-baseweb="select"] > div {
 
 .hero-card h1 {
     margin: 0 0 0.4rem 0 !important;
-    font-size: 1.95rem !important;
+    font-size: 1.9rem !important;
     font-weight: 800 !important;
     letter-spacing: -0.025em !important;
     color: #ffffff !important;
@@ -288,7 +303,7 @@ section[data-testid="stSidebar"] [data-baseweb="select"] > div {
 }
 
 .section-title {
-    font-size: 1.38rem;
+    font-size: 1.42rem;
     font-weight: 800;
     color: #0f172a;
     letter-spacing: -0.02em;
