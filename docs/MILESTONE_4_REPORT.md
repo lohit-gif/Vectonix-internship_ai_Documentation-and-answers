@@ -94,3 +94,10 @@ All 5 papers exceeded the 10-chunk threshold (`66`–`136` chunks) and automatic
 
 1. **Bug Caught & Fixed via Benchmark**: Initial benchmark runs showed `unsupported_refusal_accuracy = 0.20` because `best_score >= 0.45` bypassed low query-term coverage when a question included a paper's title word (e.g., `"Transformer"`, `"BERT"`), and inline `[1]` markers slightly penalized token overlap metrics. Removing the coverage bypass, tightening `qa_min_term_coverage`, and stripping `[n]` tags in evaluation raised refusal accuracy from **20% to 80%**, citation accuracy from **46.7% to 60.0%**, groundedness to **100.0%**, and Answer Token F1 from **0.2633 to 0.3124**.
 2. **Retrieval Behavior**: `avg_mrr = 0.9667` confirms relevant passages almost always appear at rank 1 even under offline `local_hash` embeddings, while enabling `SentenceTransformer("all-MiniLM-L6-v2")` in cloud/full environments further improves semantic paraphrase matching (e.g., `p3_q1` where `PyPDF2` merged `"LuceneBM25"`).
+
+---
+
+## 6. Deployment & Live Access
+
+- **Live Deployed App (Streamlit Community Cloud):** [https://vectonix-internshipaidocumentation-and-answers-s4nvqetf6wweub7.streamlit.app/](https://vectonix-internshipaidocumentation-and-answers-s4nvqetf6wweub7.streamlit.app/)
+- **Source Repository (GitHub):** [https://github.com/lohit-gif/Vectonix-internship_ai_Documentation-and-answers](https://github.com/lohit-gif/Vectonix-internship_ai_Documentation-and-answers)

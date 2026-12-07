@@ -1,5 +1,8 @@
 # AI Document Summarizer & Question Answering Tool
 
+> **Live App (Streamlit Community Cloud):** [https://vectonix-internshipaidocumentation-and-answers-s4nvqetf6wweub7.streamlit.app/](https://vectonix-internshipaidocumentation-and-answers-s4nvqetf6wweub7.streamlit.app/)  
+> **GitHub Repository:** [https://github.com/lohit-gif/Vectonix-internship_ai_Documentation-and-answers](https://github.com/lohit-gif/Vectonix-internship_ai_Documentation-and-answers)
+
 An end-to-end Retrieval-Augmented Generation (RAG) web application and Python pipeline for uploading **PDF** and **TXT** documents, tracking exact page numbers and line ranges, generating multi-tier **Executive Summaries** and **Key Takeaways**, and answering questions with **verifiable citations** and **refusal safety**.
 
 ---
