@@ -22,6 +22,14 @@ _EXEC_ICONS = {
     "Major Findings": "📊",
     "Conclusion": "✅",
 }
+_EXEC_COLORS = {
+    "Main Topic": "",
+    "Research Objective": "exec-indigo",
+    "Important Concepts": "exec-violet",
+    "Research Methodology": "exec-cyan",
+    "Major Findings": "exec-emerald",
+    "Conclusion": "exec-amber",
+}
 _NOT_STATED = "Not explicitly stated in the provided document."
 
 _NAV_ITEMS: list[tuple[str, str, str]] = [
@@ -143,9 +151,16 @@ def _render_top_navbar(pipeline: RAGPipeline, current_page: str) -> None:
                     st.rerun()
 
 
-def _kpi_card(title: str, value: str | int, subtitle: str, icon: str, accent: str) -> str:
+def _kpi_card(
+    title: str,
+    value: str | int,
+    subtitle: str,
+    icon: str,
+    accent: str,
+    theme_cls: str = "kpi-blue",
+) -> str:
     return (
-        f'<div class="kpi-card" style="border-top-color:{accent};">'
+        f'<div class="kpi-card {theme_cls}" style="border-top-color:{accent};">'
         f'  <div class="kpi-top"><span class="kpi-title">{html.escape(title)}</span>'
         f'  <span class="kpi-icon-box">{icon}</span></div>'
         f'  <div class="kpi-value">{html.escape(str(value))}</div>'
@@ -175,19 +190,19 @@ def _render_home_dashboard(pipeline: RAGPipeline) -> None:
 
     c1, c2, c3, c4 = st.columns(4)
     c1.markdown(
-        _kpi_card("Uploaded Docs", stats["total_documents"], "PDF & TXT sources registered", "📚", "#2563eb"),
+        _kpi_card("Uploaded Docs", stats["total_documents"], "PDF & TXT sources registered", "📚", "#2563eb", "kpi-blue"),
         unsafe_allow_html=True,
     )
     c2.markdown(
-        _kpi_card("Processed Docs", stats["processed_documents"], "Extracted & vector-indexed", "⚡", "#4f46e5"),
+        _kpi_card("Processed Docs", stats["processed_documents"], "Extracted & vector-indexed", "⚡", "#4f46e5", "kpi-indigo"),
         unsafe_allow_html=True,
     )
     c3.markdown(
-        _kpi_card("Questions Asked", stats["questions_asked"], "Grounded RAG queries logged", "💬", "#059669"),
+        _kpi_card("Questions Asked", stats["questions_asked"], "Grounded RAG queries logged", "💬", "#059669", "kpi-emerald"),
         unsafe_allow_html=True,
     )
     c4.markdown(
-        _kpi_card("Indexed Chunks", stats["total_chunks"], "Active searchable passages", "🧩", "#0284c7"),
+        _kpi_card("Indexed Chunks", stats["total_chunks"], "Active searchable passages", "🧩", "#0284c7", "kpi-cyan"),
         unsafe_allow_html=True,
     )
 
@@ -205,21 +220,21 @@ def _render_home_dashboard(pipeline: RAGPipeline) -> None:
             st.button("Open Upload", key="qa_btn_upload", use_container_width=True, on_click=_navigate_to, args=("Document Upload",))
         with qa2:
             st.markdown(
-                '<div class="action-card"><div class="action-title">📑 Executive Summary</div>'
+                '<div class="action-card action-violet"><div class="action-title">📑 Executive Summary</div>'
                 '<div class="action-desc">Generate 6-part TextRank &amp; Map-Reduce briefs.</div></div>',
                 unsafe_allow_html=True,
             )
             st.button("Open Summary", key="qa_btn_sum", use_container_width=True, on_click=_navigate_to, args=("Document Summary",))
         with qa3:
             st.markdown(
-                '<div class="action-card"><div class="action-title">🤖 Grounded Ask AI</div>'
+                '<div class="action-card action-emerald"><div class="action-title">🤖 Grounded Ask AI</div>'
                 '<div class="action-desc">Ask follow-up questions with strict refusal safety.</div></div>',
                 unsafe_allow_html=True,
             )
             st.button("Open Ask AI", key="qa_btn_ask", use_container_width=True, on_click=_navigate_to, args=("Ask AI",))
         with qa4:
             st.markdown(
-                '<div class="action-card"><div class="action-title">🔍 Citation Viewer</div>'
+                '<div class="action-card action-cyan"><div class="action-title">🔍 Citation Viewer</div>'
                 '<div class="action-desc">Verify highlighted source passages &amp; page numbers.</div></div>',
                 unsafe_allow_html=True,
             )
@@ -260,7 +275,7 @@ def _render_home_dashboard(pipeline: RAGPipeline) -> None:
         if bench:
             st.markdown(
                 f"""
-                <div class="surface-card">
+                <div class="surface-card surface-violet">
                     <h4>5-Paper Evaluation Snapshot</h4>
                     <p style="margin:0.25rem 0; font-size:0.86rem; color:#475569;">
                         Verified across <strong>{bench['total_papers']} arXiv papers</strong> ({bench['total_questions']} queries):
@@ -278,12 +293,12 @@ def _render_home_dashboard(pipeline: RAGPipeline) -> None:
 
     with col_right:
         if docs:
-            st.markdown('<div class="surface-card"><h4>Indexed Document Distribution (Chunks per Document)</h4>', unsafe_allow_html=True)
+            st.markdown('<div class="surface-card surface-cyan"><h4>Indexed Document Distribution (Chunks per Document)</h4>', unsafe_allow_html=True)
             chart_data = {d["document_name"]: d["chunk_count"] for d in docs}
             st.bar_chart(chart_data, height=210)
             st.markdown("</div>", unsafe_allow_html=True)
 
-        st.markdown('<div class="surface-card"><h4>Recent Workspace Activity</h4>', unsafe_allow_html=True)
+        st.markdown('<div class="surface-card surface-emerald"><h4>Recent Workspace Activity</h4>', unsafe_allow_html=True)
         activity = stats["recent_activity"]
         if not activity:
             st.info("Your workspace is ready. Upload a PDF or TXT document to populate analytics and activity.")
@@ -386,11 +401,11 @@ def _render_document_upload(pipeline: RAGPipeline, chunk_size: int, chunk_overla
         st.divider()
         col1, col2, col3, col4 = st.columns(4)
         col1.markdown(
-            _kpi_card("Document ID", parsed.document_id, parsed.document_name, "🆔", "#2563eb"),
+            _kpi_card("Document ID", parsed.document_id, parsed.document_name, "🆔", "#2563eb", "kpi-blue"),
             unsafe_allow_html=True,
         )
         col2.markdown(
-            _kpi_card("Format", parsed.file_type.upper(), f"{parsed.file_size_bytes:,} bytes", "📄", "#4f46e5"),
+            _kpi_card("Format", parsed.file_type.upper(), f"{parsed.file_size_bytes:,} bytes", "📄", "#4f46e5", "kpi-indigo"),
             unsafe_allow_html=True,
         )
         col3.markdown(
@@ -402,11 +417,12 @@ def _render_document_upload(pipeline: RAGPipeline, chunk_size: int, chunk_overla
                 "Tracked source segments",
                 "📑",
                 "#059669",
+                "kpi-emerald",
             ),
             unsafe_allow_html=True,
         )
         col4.markdown(
-            _kpi_card("Total Chunks", len(chunks), f"Strategy: {pipeline.chunk_strategy}", "🧩", "#0284c7"),
+            _kpi_card("Total Chunks", len(chunks), f"Strategy: {pipeline.chunk_strategy}", "🧩", "#0284c7", "kpi-cyan"),
             unsafe_allow_html=True,
         )
 
@@ -560,7 +576,8 @@ def _render_document_summary(pipeline: RAGPipeline) -> None:
                 for col, (sec_title, sec_body) in zip(cols, items[row_start : row_start + 2]):
                     icon = _EXEC_ICONS.get(sec_title, "📌")
                     is_missing = sec_body.strip() == _NOT_STATED
-                    card_cls = "exec-card-muted" if is_missing else "exec-card"
+                    accent_cls = _EXEC_COLORS.get(sec_title, "")
+                    card_cls = "exec-card-muted" if is_missing else f"exec-card {accent_cls}".strip()
                     body_cls = "exec-body-muted" if is_missing else "exec-body"
                     col.markdown(
                         f'<div class="{card_cls}">'
@@ -901,13 +918,13 @@ def _render_about_project() -> None:
         unsafe_allow_html=True,
     )
     m2.markdown(
-        '<div class="surface-card"><h4>Milestone 2</h4><p>Batched SentenceTransformers '
+        '<div class="surface-card surface-violet"><h4>Milestone 2</h4><p>Batched SentenceTransformers '
         "embeddings, persistent ChromaDB with duplicate protection &amp; deletion, "
         "and TextRank / TF-IDF / Map-Reduce Executive Summaries.</p></div>",
         unsafe_allow_html=True,
     )
     m3.markdown(
-        '<div class="surface-card"><h4>Milestones 3 &amp; 4</h4><p>Follow-up aware RAG QA, '
+        '<div class="surface-card surface-emerald"><h4>Milestones 3 &amp; 4</h4><p>Follow-up aware RAG QA, '
         "strict refusal handling, highlighted Citation Viewer, 5-paper ROUGE/MRR evaluation, "
         "and Render/Railway deployment.</p></div>",
         unsafe_allow_html=True,
