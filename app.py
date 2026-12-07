@@ -876,7 +876,7 @@ def main() -> None:
         """
         <div class="hero-card">
             <div class="hero-top-row">
-                <span class="hero-eyebrow">Vectonix AI &middot; Document Intelligence Workspace</span>
+                <span class="hero-eyebrow">Document Intelligence Workspace</span>
                 <span class="hero-live-status">&#9679; RAG Engine Active</span>
             </div>
             <h1>AI Document Summarizer &amp; Question Answering Tool</h1>
