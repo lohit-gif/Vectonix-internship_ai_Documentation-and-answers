@@ -192,6 +192,25 @@ section[data-testid="stSidebar"] [data-baseweb="select"] > div {
     background: #eff6ff !important;
 }
 
+/* Main bordered container boxes */
+.main [data-testid="stVerticalBlockBorderWrapper"] {
+    background: #ffffff !important;
+    border: 1px solid #e2e8f0 !important;
+    border-radius: 16px !important;
+    padding: 0.75rem 0.95rem !important;
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.05) !important;
+    margin-bottom: 0.85rem !important;
+}
+
+/* Sidebar bordered container boxes */
+section[data-testid="stSidebar"] [data-testid="stVerticalBlockBorderWrapper"] {
+    background: rgba(15, 23, 42, 0.55) !important;
+    border: 1px solid rgba(147, 197, 253, 0.25) !important;
+    border-radius: 14px !important;
+    padding: 0.6rem 0.65rem !important;
+    box-shadow: 0 8px 20px rgba(2, 6, 23, 0.28) !important;
+}
+
 /* Top Navbar Wrapper */
 .topnav-wrap {
     background: rgba(255, 255, 255, 0.92);

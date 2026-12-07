@@ -103,43 +103,44 @@ def _section_header(title: str, subtitle: str, show_back_home: bool = True) -> N
 
 
 def _render_top_navbar(pipeline: RAGPipeline, current_page: str) -> None:
-    """Render an always-visible horizontal navigation bar with a 3-dots menu."""
+    """Render an always-visible horizontal navigation bar inside a neat box."""
     primary_pages = _NAV_ITEMS[:6]
-    cols = st.columns([1.0, 1.0, 1.08, 1.12, 0.98, 1.08, 0.55])
+    with st.container(border=True):
+        cols = st.columns([1.0, 1.0, 1.08, 1.12, 0.98, 1.08, 0.55])
 
-    for col, (full_name, icon, short_label) in zip(cols[:6], primary_pages):
-        is_active = current_page == full_name
-        col.button(
-            f"{icon} {short_label}",
-            key=f"topnav_{full_name}",
-            type="primary" if is_active else "secondary",
-            use_container_width=True,
-            on_click=_navigate_to,
-            args=(full_name,),
-        )
+        for col, (full_name, icon, short_label) in zip(cols[:6], primary_pages):
+            is_active = current_page == full_name
+            col.button(
+                f"{icon} {short_label}",
+                key=f"topnav_{full_name}",
+                type="primary" if is_active else "secondary",
+                use_container_width=True,
+                on_click=_navigate_to,
+                args=(full_name,),
+            )
 
-    with cols[6]:
-        with st.popover("⋮", use_container_width=True, help="More pages & quick settings"):
-            st.markdown("**More Workspace Pages**")
-            for full_name, icon, _ in _NAV_ITEMS[6:]:
-                is_active = current_page == full_name
-                st.button(
-                    f"{icon} {full_name}",
-                    key=f"popnav_{full_name}",
-                    type="primary" if is_active else "secondary",
-                    use_container_width=True,
-                    on_click=_navigate_to,
-                    args=(full_name,),
-                )
-            st.divider()
-            st.markdown("**Workspace Status**")
-            st.caption(f"Embedder: `{pipeline.embedder.active_backend}`")
-            st.caption(f"Vector Store: `{pipeline.vector_store.backend_name}`")
-            st.caption(f"Indexed Chunks: `{pipeline.vector_db_manager.total_chunks()}`")
-            if st.button("🗑 Clear Ask AI Chat", key="pop_clear_chat", use_container_width=True):
-                st.session_state["chat_messages"] = []
-                st.session_state["chat_turns"] = []
-                st.rerun()
+        with cols[6]:
+            with st.popover("⋮", use_container_width=True, help="More pages & quick settings"):
+                st.markdown("**More Workspace Pages**")
+                for full_name, icon, _ in _NAV_ITEMS[6:]:
+                    is_active = current_page == full_name
+                    st.button(
+                        f"{icon} {full_name}",
+                        key=f"popnav_{full_name}",
+                        type="primary" if is_active else "secondary",
+                        use_container_width=True,
+                        on_click=_navigate_to,
+                        args=(full_name,),
+                    )
+                st.divider()
+                st.markdown("**Workspace Status**")
+                st.caption(f"Embedder: `{pipeline.embedder.active_backend}`")
+                st.caption(f"Vector Store: `{pipeline.vector_store.backend_name}`")
+                st.caption(f"Indexed Chunks: `{pipeline.vector_db_manager.total_chunks()}`")
+                if st.button("🗑 Clear Ask AI Chat", key="pop_clear_chat", use_container_width=True):
+                    st.session_state["chat_messages"] = []
+                    st.session_state["chat_turns"] = []
+                    st.rerun()
 
 
 def _kpi_card(title: str, value: str | int, subtitle: str, icon: str, accent: str) -> str:
@@ -192,36 +193,37 @@ def _render_home_dashboard(pipeline: RAGPipeline) -> None:
 
     st.markdown("<div style='height: 1.1rem;'></div>", unsafe_allow_html=True)
 
-    st.markdown("#### Quick Actions")
-    qa1, qa2, qa3, qa4 = st.columns(4)
-    with qa1:
-        st.markdown(
-            '<div class="action-card"><div class="action-title">📤 Ingest Document</div>'
-            '<div class="action-desc">Upload PDF or TXT files with OCR &amp; page tracking.</div></div>',
-            unsafe_allow_html=True,
-        )
-        st.button("Open Upload", key="qa_btn_upload", use_container_width=True, on_click=_navigate_to, args=("Document Upload",))
-    with qa2:
-        st.markdown(
-            '<div class="action-card"><div class="action-title">📑 Executive Summary</div>'
-            '<div class="action-desc">Generate 6-part TextRank &amp; Map-Reduce briefs.</div></div>',
-            unsafe_allow_html=True,
-        )
-        st.button("Open Summary", key="qa_btn_sum", use_container_width=True, on_click=_navigate_to, args=("Document Summary",))
-    with qa3:
-        st.markdown(
-            '<div class="action-card"><div class="action-title">🤖 Grounded Ask AI</div>'
-            '<div class="action-desc">Ask follow-up questions with strict refusal safety.</div></div>',
-            unsafe_allow_html=True,
-        )
-        st.button("Open Ask AI", key="qa_btn_ask", use_container_width=True, on_click=_navigate_to, args=("Ask AI",))
-    with qa4:
-        st.markdown(
-            '<div class="action-card"><div class="action-title">🔍 Citation Viewer</div>'
-            '<div class="action-desc">Verify highlighted source passages &amp; page numbers.</div></div>',
-            unsafe_allow_html=True,
-        )
-        st.button("Open Citations", key="qa_btn_cit", use_container_width=True, on_click=_navigate_to, args=("Citation Viewer",))
+    with st.container(border=True):
+        st.markdown("#### Quick Actions")
+        qa1, qa2, qa3, qa4 = st.columns(4)
+        with qa1:
+            st.markdown(
+                '<div class="action-card"><div class="action-title">📤 Ingest Document</div>'
+                '<div class="action-desc">Upload PDF or TXT files with OCR &amp; page tracking.</div></div>',
+                unsafe_allow_html=True,
+            )
+            st.button("Open Upload", key="qa_btn_upload", use_container_width=True, on_click=_navigate_to, args=("Document Upload",))
+        with qa2:
+            st.markdown(
+                '<div class="action-card"><div class="action-title">📑 Executive Summary</div>'
+                '<div class="action-desc">Generate 6-part TextRank &amp; Map-Reduce briefs.</div></div>',
+                unsafe_allow_html=True,
+            )
+            st.button("Open Summary", key="qa_btn_sum", use_container_width=True, on_click=_navigate_to, args=("Document Summary",))
+        with qa3:
+            st.markdown(
+                '<div class="action-card"><div class="action-title">🤖 Grounded Ask AI</div>'
+                '<div class="action-desc">Ask follow-up questions with strict refusal safety.</div></div>',
+                unsafe_allow_html=True,
+            )
+            st.button("Open Ask AI", key="qa_btn_ask", use_container_width=True, on_click=_navigate_to, args=("Ask AI",))
+        with qa4:
+            st.markdown(
+                '<div class="action-card"><div class="action-title">🔍 Citation Viewer</div>'
+                '<div class="action-desc">Verify highlighted source passages &amp; page numbers.</div></div>',
+                unsafe_allow_html=True,
+            )
+            st.button("Open Citations", key="qa_btn_cit", use_container_width=True, on_click=_navigate_to, args=("Citation Viewer",))
 
     st.markdown("<div style='height: 1rem;'></div>", unsafe_allow_html=True)
 
@@ -940,16 +942,17 @@ def main() -> None:
             unsafe_allow_html=True,
         )
 
-        for full_name, icon, _ in _NAV_ITEMS:
-            is_active = page == full_name
-            st.button(
-                f"{icon}  {full_name}",
-                key=f"side_nav_{full_name}",
-                type="primary" if is_active else "secondary",
-                use_container_width=True,
-                on_click=_navigate_to,
-                args=(full_name,),
-            )
+        with st.container(border=True):
+            for full_name, icon, _ in _NAV_ITEMS:
+                is_active = page == full_name
+                st.button(
+                    f"{icon}  {full_name}",
+                    key=f"side_nav_{full_name}",
+                    type="primary" if is_active else "secondary",
+                    use_container_width=True,
+                    on_click=_navigate_to,
+                    args=(full_name,),
+                )
 
         st.divider()
         with st.expander("Pipeline Settings", expanded=False):
