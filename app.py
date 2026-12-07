@@ -1,6 +1,7 @@
 """Main Streamlit application for the AI Document Summarizer & QA Tool."""
 
 import html
+import json
 import tempfile
 from pathlib import Path
 
@@ -23,9 +24,26 @@ _EXEC_ICONS = {
 }
 _NOT_STATED = "Not explicitly stated in the provided document."
 
+_NAV_PAGES = [
+    "Home Dashboard",
+    "Document Upload",
+    "Document Summary",
+    "Key Takeaways",
+    "Ask AI",
+    "Citation Viewer",
+    "Document History",
+    "About Project",
+]
+
 
 def load_css() -> None:
-    """Inject custom CSS styling from assets/styles.css when present."""
+    """Load Google Fonts and inject custom SaaS CSS from assets/styles.css."""
+    st.markdown(
+        '<link rel="preconnect" href="https://fonts.googleapis.com">'
+        '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
+        '<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">',
+        unsafe_allow_html=True,
+    )
     css_path = Path("assets/styles.css")
     if css_path.exists():
         st.markdown(
@@ -53,87 +71,127 @@ def get_pipeline() -> RAGPipeline:
     return pipeline
 
 
+def _navigate_to(page_name: str) -> None:
+    st.session_state["nav_page"] = page_name
+
+
+def _section_header(title: str, subtitle: str) -> None:
+    st.markdown(
+        f'<div class="section-header"><div>'
+        f'<div class="section-title">{html.escape(title)}</div>'
+        f'<div class="section-subtitle">{html.escape(subtitle)}</div>'
+        f"</div></div>",
+        unsafe_allow_html=True,
+    )
+
+
 def _kpi_card(title: str, value: str | int, subtitle: str, icon: str, accent: str) -> str:
     return (
         f'<div class="kpi-card" style="border-top-color:{accent};">'
         f'  <div class="kpi-top"><span class="kpi-title">{html.escape(title)}</span>'
-        f'  <span class="kpi-icon">{icon}</span></div>'
+        f'  <span class="kpi-icon-box">{icon}</span></div>'
         f'  <div class="kpi-value">{html.escape(str(value))}</div>'
         f'  <div class="kpi-sub">{html.escape(subtitle)}</div>'
         f"</div>"
     )
 
 
-def _render_home_dashboard(pipeline: RAGPipeline) -> None:
-    st.subheader("Home Dashboard")
-    stats = pipeline.db.get_dashboard_stats()
+def _load_benchmark_snapshot() -> dict | None:
+    bench_file = Path("benchmarks/evaluation_results.json")
+    if not bench_file.exists():
+        return None
+    try:
+        return json.loads(bench_file.read_text(encoding="utf-8")).get("aggregate")
+    except Exception:
+        return None
 
+
+def _render_home_dashboard(pipeline: RAGPipeline) -> None:
+    _section_header(
+        "Executive Dashboard",
+        "Monitor indexed documents, RAG pipeline health, quick workflows, and recent activity.",
+    )
+    stats = pipeline.db.get_dashboard_stats()
+    docs = pipeline.db.list_documents()
+
+    # 1. Top KPI Row
     c1, c2, c3, c4 = st.columns(4)
     c1.markdown(
-        _kpi_card(
-            "Uploaded Docs",
-            stats["total_documents"],
-            "PDF & TXT sources registered",
-            "📚",
-            "#2563eb",
-        ),
+        _kpi_card("Uploaded Docs", stats["total_documents"], "PDF & TXT sources registered", "📚", "#2563eb"),
         unsafe_allow_html=True,
     )
     c2.markdown(
-        _kpi_card(
-            "Processed Docs",
-            stats["processed_documents"],
-            "Extracted & vector-indexed",
-            "⚡",
-            "#4f46e5",
-        ),
+        _kpi_card("Processed Docs", stats["processed_documents"], "Extracted & vector-indexed", "⚡", "#4f46e5"),
         unsafe_allow_html=True,
     )
     c3.markdown(
-        _kpi_card(
-            "Questions Asked",
-            stats["questions_asked"],
-            "Grounded RAG queries logged",
-            "💬",
-            "#059669",
-        ),
+        _kpi_card("Questions Asked", stats["questions_asked"], "Grounded RAG queries logged", "💬", "#059669"),
         unsafe_allow_html=True,
     )
     c4.markdown(
-        _kpi_card(
-            "Indexed Chunks",
-            stats["total_chunks"],
-            "Active searchable passages",
-            "🧩",
-            "#0284c7",
-        ),
+        _kpi_card("Indexed Chunks", stats["total_chunks"], "Active searchable passages", "🧩", "#0284c7"),
         unsafe_allow_html=True,
     )
 
+    st.markdown("<div style='height: 1.1rem;'></div>", unsafe_allow_html=True)
+
+    # 2. Quick Actions Row
+    st.markdown("#### Quick Actions")
+    qa1, qa2, qa3, qa4 = st.columns(4)
+    with qa1:
+        st.markdown(
+            '<div class="action-card"><div class="action-title">📤 Ingest Document</div>'
+            '<div class="action-desc">Upload PDF or TXT files with OCR &amp; page tracking.</div></div>',
+            unsafe_allow_html=True,
+        )
+        st.button("Open Upload", key="qa_btn_upload", use_container_width=True, on_click=_navigate_to, args=("Document Upload",))
+    with qa2:
+        st.markdown(
+            '<div class="action-card"><div class="action-title">📑 Executive Summary</div>'
+            '<div class="action-desc">Generate 6-part TextRank &amp; Map-Reduce briefs.</div></div>',
+            unsafe_allow_html=True,
+        )
+        st.button("Open Summary", key="qa_btn_sum", use_container_width=True, on_click=_navigate_to, args=("Document Summary",))
+    with qa3:
+        st.markdown(
+            '<div class="action-card"><div class="action-title">🤖 Grounded Ask AI</div>'
+            '<div class="action-desc">Ask follow-up questions with strict refusal safety.</div></div>',
+            unsafe_allow_html=True,
+        )
+        st.button("Open Ask AI", key="qa_btn_ask", use_container_width=True, on_click=_navigate_to, args=("Ask AI",))
+    with qa4:
+        st.markdown(
+            '<div class="action-card"><div class="action-title">🔍 Citation Viewer</div>'
+            '<div class="action-desc">Verify highlighted source passages &amp; page numbers.</div></div>',
+            unsafe_allow_html=True,
+        )
+        st.button("Open Citations", key="qa_btn_cit", use_container_width=True, on_click=_navigate_to, args=("Citation Viewer",))
+
     st.markdown("<div style='height: 1rem;'></div>", unsafe_allow_html=True)
 
-    col_sys, col_act = st.columns([1.05, 1.95])
-    with col_sys:
+    # 3. Collection Visualization & System Health / Activity
+    col_left, col_right = st.columns([1.15, 1.85])
+    with col_left:
         llm_status = (
-            f"Configured ({pipeline.config.openai_model})"
+            f"LLM Active ({pipeline.config.openai_model})"
             if pipeline.qa_engine.has_configured_llm()
-            else "Extractive Fallback (Offline)"
+            else "Extractive Grounded Fallback"
         )
         st.markdown(
             f"""
             <div class="surface-card">
-                <h4 style="margin-top:0;">System Health &amp; Backends</h4>
+                <h4>System Health &amp; Stack</h4>
                 <p style="margin:0.35rem 0;"><strong>Embedder:</strong>
                     <span class="mono-pill">{html.escape(pipeline.embedder.active_backend)}</span>
                     <span class="mono-pill">{html.escape(pipeline.embedder.model_name)}</span>
                 </p>
-                <p style="margin:0.45rem 0;"><strong>Vector DB:</strong>
+                <p style="margin:0.45rem 0;"><strong>Vector Store:</strong>
                     <span class="mono-pill">{html.escape(pipeline.vector_store.backend_name)}</span>
                 </p>
                 <p style="margin:0.45rem 0;"><strong>QA Mode:</strong>
                     <span class="badge-extractive">{html.escape(llm_status)}</span>
                 </p>
-                <p style="margin:0.45rem 0 0 0;"><strong>Chunker:</strong>
+                <p style="margin:0.45rem 0 0 0;"><strong>Chunking:</strong>
                     <span class="mono-pill">{html.escape(pipeline.chunk_strategy)} ({pipeline.chunk_size} / {pipeline.chunk_overlap})</span>
                 </p>
             </div>
@@ -141,11 +199,37 @@ def _render_home_dashboard(pipeline: RAGPipeline) -> None:
             unsafe_allow_html=True,
         )
 
-    with col_act:
-        st.markdown('<div class="surface-card"><h4 style="margin-top:0;">Recent Activity</h4>', unsafe_allow_html=True)
+        bench = _load_benchmark_snapshot()
+        if bench:
+            st.markdown(
+                f"""
+                <div class="surface-card">
+                    <h4>5-Paper Evaluation Snapshot</h4>
+                    <p style="margin:0.25rem 0; font-size:0.86rem; color:#475569;">
+                        Verified across <strong>{bench['total_papers']} arXiv papers</strong> ({bench['total_questions']} queries):
+                    </p>
+                    <div style="margin-top:0.55rem;">
+                        <span class="metric-pill">Recall@4: {bench['retrieval']['avg_recall_at_k']:.0%}</span>
+                        <span class="metric-pill">MRR: {bench['retrieval']['avg_mrr']:.3f}</span>
+                        <span class="metric-pill">Groundedness: {bench['qa']['avg_groundedness']:.0%}</span>
+                        <span class="metric-pill">Refusal Acc: {bench['qa']['unsupported_refusal_accuracy']:.0%}</span>
+                    </div>
+                </div>
+                """,
+                unsafe_allow_html=True,
+            )
+
+    with col_right:
+        if docs:
+            st.markdown('<div class="surface-card"><h4>Indexed Document Distribution (Chunks per Document)</h4>', unsafe_allow_html=True)
+            chart_data = {d["document_name"]: d["chunk_count"] for d in docs}
+            st.bar_chart(chart_data, height=210)
+            st.markdown("</div>", unsafe_allow_html=True)
+
+        st.markdown('<div class="surface-card"><h4>Recent Workspace Activity</h4>', unsafe_allow_html=True)
         activity = stats["recent_activity"]
         if not activity:
-            st.info("No activity recorded yet. Head to **Document Upload** to ingest your first PDF or TXT file.")
+            st.info("Your workspace is ready. Upload a PDF or TXT document to populate analytics and activity.")
         else:
             items_html = []
             for item in activity:
@@ -162,7 +246,10 @@ def _render_home_dashboard(pipeline: RAGPipeline) -> None:
 
 
 def _render_document_upload(pipeline: RAGPipeline, chunk_size: int, chunk_overlap: int) -> None:
-    st.subheader("Document Upload & Processing")
+    _section_header(
+        "Document Upload & Processing",
+        "Ingest PDF or TXT files with corruption checks, scanned-PDF OCR detection, and metadata tracking.",
+    )
     st.markdown(
         """
         <div class="stage-strip">
@@ -241,27 +328,47 @@ def _render_document_upload(pipeline: RAGPipeline, chunk_size: int, chunk_overla
         chunks = st.session_state["last_chunks"]
         st.divider()
         col1, col2, col3, col4 = st.columns(4)
-        col1.metric("Document ID", parsed.document_id)
-        col2.metric("File Type", parsed.file_type.upper())
-        col3.metric(
-            "Pages / Units",
-            f"{parsed.non_empty_pages}/{parsed.total_pages}"
-            if parsed.file_type == "pdf"
-            else len(parsed.units),
+        col1.markdown(
+            _kpi_card("Document ID", parsed.document_id, parsed.document_name, "🆔", "#2563eb"),
+            unsafe_allow_html=True,
         )
-        col4.metric("Total Chunks", len(chunks))
+        col2.markdown(
+            _kpi_card("Format", parsed.file_type.upper(), f"{parsed.file_size_bytes:,} bytes", "📄", "#4f46e5"),
+            unsafe_allow_html=True,
+        )
+        col3.markdown(
+            _kpi_card(
+                "Pages / Units",
+                f"{parsed.non_empty_pages}/{parsed.total_pages}"
+                if parsed.file_type == "pdf"
+                else len(parsed.units),
+                "Tracked source segments",
+                "📑",
+                "#059669",
+            ),
+            unsafe_allow_html=True,
+        )
+        col4.markdown(
+            _kpi_card("Total Chunks", len(chunks), f"Strategy: {pipeline.chunk_strategy}", "🧩", "#0284c7"),
+            unsafe_allow_html=True,
+        )
+
+        st.markdown("<div style='height: 0.85rem;'></div>", unsafe_allow_html=True)
 
         with st.expander("Preview Extracted Pages / Source Units", expanded=False):
             for unit in parsed.units[:10]:
+                preview = html.escape(unit.extracted_text[:600])
                 st.markdown(
-                    f"**{unit.source_reference}** | "
-                    f"Chars: `{unit.char_count}` | "
-                    f"Uploaded: `{unit.upload_date}`"
+                    f'<div class="doc-preview-box">'
+                    f'<div style="margin-bottom:0.35rem;">'
+                    f'<span class="metric-pill">{html.escape(unit.source_reference)}</span>'
+                    f'<span class="mono-pill">{unit.char_count} chars</span>'
+                    f"</div>{preview}</div>",
+                    unsafe_allow_html=True,
                 )
-                st.text(unit.extracted_text[:600])
 
         with st.expander("Preview Chunk Metadata", expanded=False):
-            st.json([c.to_dict() for c in chunks[:5]])
+            st.dataframe([c.to_metadata_dict() for c in chunks[:10]], use_container_width=True)
 
         with st.expander("Chunking Strategy Comparison (Current Document)", expanded=False):
             benchmarks = evaluate_chunking_strategies(
@@ -303,26 +410,36 @@ def _select_document_for_summary(pipeline: RAGPipeline, key_prefix: str) -> tupl
 
 
 def _render_document_summary(pipeline: RAGPipeline) -> None:
-    st.subheader("Document Summary (Executive Summary)")
+    _section_header(
+        "Document Summary (Executive Summary)",
+        "Generate a six-part grounded Executive Summary using TextRank, TF-IDF, or optional LLM.",
+    )
     selected_doc_id, doc_info = _select_document_for_summary(pipeline, "sum")
     if not selected_doc_id or not doc_info:
         return
 
-    with st.container(border=True):
-        st.markdown("#### Document Information")
-        d1, d2, d3, d4 = st.columns(4)
-        d1.metric("Document", doc_info["document_name"])
-        d2.metric("Format", doc_info["file_type"].upper())
-        d3.metric(
-            "Pages",
-            f"{doc_info['non_empty_pages']}/{doc_info['total_pages']}"
-            if doc_info["file_type"] == "pdf"
-            else "Line-Tracked TXT",
-        )
-        d4.metric("Indexed Chunks", doc_info["chunk_count"])
-        st.caption(
-            f"Document ID: `{doc_info['document_id']}` · Uploaded: `{doc_info['upload_date']}`"
-        )
+    page_val = (
+        f"{doc_info['non_empty_pages']}/{doc_info['total_pages']}"
+        if doc_info["file_type"] == "pdf"
+        else "Line-Tracked"
+    )
+    st.markdown(
+        f"""
+        <div class="surface-card">
+            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:0.5rem;">
+                <div>
+                    <h4 style="margin:0;">{html.escape(doc_info['document_name'])}</h4>
+                    <span class="mono-pill">{html.escape(doc_info['document_id'])}</span>
+                    <span class="metric-pill">{html.escape(doc_info['file_type'].upper())}</span>
+                    <span class="metric-pill">Pages: {html.escape(page_val)}</span>
+                    <span class="metric-pill">Chunks: {doc_info['chunk_count']}</span>
+                </div>
+                <div class="activity-time">Uploaded: {html.escape(doc_info['upload_date'][:19].replace('T', ' '))} UTC</div>
+            </div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
 
     c_method, c_points, c_btn = st.columns([2.2, 1.3, 1.3])
     method_label = c_method.selectbox(
@@ -398,7 +515,10 @@ def _render_document_summary(pipeline: RAGPipeline) -> None:
 
 
 def _render_key_takeaways(pipeline: RAGPipeline) -> None:
-    st.subheader("Key Takeaways")
+    _section_header(
+        "Key Takeaways",
+        "Deduplicated bullet insights preserving technical terminology and exact source citations.",
+    )
     selected_doc_id, doc_info = _select_document_for_summary(pipeline, "kt")
     if not selected_doc_id or not doc_info:
         return
@@ -448,7 +568,10 @@ def _render_key_takeaways(pipeline: RAGPipeline) -> None:
 
 
 def _render_ask_ai(pipeline: RAGPipeline, top_k: int) -> None:
-    st.subheader("Ask AI (Grounded RAG Question Answering)")
+    _section_header(
+        "Ask AI (Grounded RAG Question Answering)",
+        "Query single or multiple documents with follow-up memory, citations, and refusal guardrails.",
+    )
     docs = pipeline.db.list_documents()
     if not docs:
         st.info("Upload and process at least one document before asking questions.")
@@ -470,8 +593,7 @@ def _render_ask_ai(pipeline: RAGPipeline, top_k: int) -> None:
         st.session_state["chat_turns"] = []
         st.rerun()
 
-    # Quick suggested prompt pills
-    st.caption("Quick prompts:")
+    st.caption("Suggested prompts:")
     q_cols = st.columns(3)
     quick_prompt = None
     if q_cols[0].button("What is this document about?", use_container_width=True):
@@ -481,7 +603,6 @@ def _render_ask_ai(pipeline: RAGPipeline, top_k: int) -> None:
     if q_cols[2].button("What are the key findings or results?", use_container_width=True):
         quick_prompt = "What are the key findings or results?"
 
-    # Render chat-style conversation history
     for entry in st.session_state["chat_messages"]:
         with st.chat_message("user"):
             st.write(entry["question"])
@@ -519,7 +640,6 @@ def _render_ask_ai(pipeline: RAGPipeline, top_k: int) -> None:
                             )
                             st.caption(cit.passage or cit.snippet)
 
-    # Question input + Submit button
     with st.form("ask_ai_form", clear_on_submit=True):
         question_input = st.text_input(
             "Ask a question or follow-up about your uploaded documents",
@@ -563,7 +683,10 @@ def _render_ask_ai(pipeline: RAGPipeline, top_k: int) -> None:
 
 
 def _render_citation_viewer(pipeline: RAGPipeline) -> None:
-    st.subheader("Citation Viewer")
+    _section_header(
+        "Citation Viewer",
+        "Inspect verbatim source passages, exact page or line references, and highlighted evidence.",
+    )
     history = pipeline.db.get_qa_history()
     latest: QAResponse | None = st.session_state.get("last_qa_response")
 
@@ -641,27 +764,36 @@ def _render_citation_viewer(pipeline: RAGPipeline) -> None:
 
 
 def _render_document_history(pipeline: RAGPipeline, top_k: int) -> None:
-    st.subheader("Document History & Q&A Audit Log")
+    _section_header(
+        "Document History & Audit Log",
+        "Manage persisted documents, remove stale embeddings, and review Q&A groundedness scores.",
+    )
     docs = pipeline.db.list_documents()
     if not docs:
         st.info("No documents stored in SQLite yet.")
     else:
         for doc in docs:
-            with st.container(border=True):
-                c1, c2 = st.columns([5, 1])
-                loc = (
-                    f"{doc['non_empty_pages']}/{doc['total_pages']} pages"
-                    if doc["file_type"] == "pdf"
-                    else "Line-tracked TXT"
-                )
-                c1.markdown(
-                    f"**{doc['document_name']}** (`{doc['document_id']}`)  \n"
-                    f"Type: `{doc['file_type'].upper()}` · {loc} · "
-                    f"Chunks: `{doc['chunk_count']}` · Uploaded: `{doc['upload_date']}`"
-                )
-                if c2.button("Delete", key=f"hist_del_{doc['document_id']}", use_container_width=True):
-                    pipeline.delete_document(doc["document_id"])
-                    st.rerun()
+            loc = (
+                f"{doc['non_empty_pages']}/{doc['total_pages']} pages"
+                if doc["file_type"] == "pdf"
+                else "Line-tracked TXT"
+            )
+            c1, c2 = st.columns([5, 1])
+            c1.markdown(
+                f'<div class="surface-card" style="margin-bottom:0.55rem;">'
+                f'<strong>{html.escape(doc["document_name"])}</strong> '
+                f'<span class="mono-pill">{html.escape(doc["document_id"])}</span><br/>'
+                f'<span class="metric-pill">{html.escape(doc["file_type"].upper())}</span>'
+                f'<span class="metric-pill">{html.escape(loc)}</span>'
+                f'<span class="metric-pill">{doc["chunk_count"]} chunks</span>'
+                f'<span class="activity-time">Uploaded {html.escape(doc["upload_date"][:19].replace("T", " "))} UTC</span>'
+                f"</div>",
+                unsafe_allow_html=True,
+            )
+            c2.markdown("<div style='height: 1rem;'></div>", unsafe_allow_html=True)
+            if c2.button("Delete", key=f"hist_del_{doc['document_id']}", use_container_width=True):
+                pipeline.delete_document(doc["document_id"])
+                st.rerun()
 
     st.divider()
     st.markdown("#### Recent Q&A Groundedness Audit")
@@ -682,7 +814,10 @@ def _render_document_history(pipeline: RAGPipeline, top_k: int) -> None:
 
 
 def _render_about_project() -> None:
-    st.subheader("About Project")
+    _section_header(
+        "About Project & Architecture",
+        "End-to-end RAG architecture, milestone deliverables, and evaluation highlights.",
+    )
     st.markdown(
         """
         <div class="stage-strip">
@@ -725,13 +860,14 @@ def _render_about_project() -> None:
 def main() -> None:
     """Render the complete 8-section Streamlit application."""
     st.set_page_config(
-        page_title="AI Document Summarizer & QA Tool",
+        page_title="DocIntel AI — Document Summarizer & QA",
         page_icon="📄",
         layout="wide",
     )
     load_css()
     pipeline = get_pipeline()
 
+    st.session_state.setdefault("nav_page", "Home Dashboard")
     st.session_state.setdefault("summaries_by_doc", {})
     st.session_state.setdefault("chat_messages", [])
     st.session_state.setdefault("chat_turns", [])
@@ -739,11 +875,14 @@ def main() -> None:
     st.markdown(
         """
         <div class="hero-card">
-            <div class="hero-eyebrow">RAG Document Intelligence Workspace</div>
+            <div class="hero-top-row">
+                <span class="hero-eyebrow">Vectonix AI &middot; Document Intelligence Workspace</span>
+                <span class="hero-live-status">&#9679; RAG Engine Active</span>
+            </div>
             <h1>AI Document Summarizer &amp; Question Answering Tool</h1>
             <p>
-                Extract page-tracked PDFs &amp; line-indexed text, generate structured multi-tier summaries,
-                and get strictly grounded answers with highlighted source citations.
+                Upload multi-page PDFs or text files, generate structured multi-tier executive summaries,
+                and ask questions backed by verifiable page citations and strict refusal safety.
             </p>
             <div class="hero-pills">
                 <span class="hero-pill">Page &amp; Line Citations</span>
@@ -757,38 +896,38 @@ def main() -> None:
     )
 
     with st.sidebar:
-        st.markdown("### Workspace Navigation")
+        st.markdown(
+            """
+            <div class="sidebar-brand">
+                <div class="sidebar-brand-title">📄 DocIntel AI</div>
+                <div class="sidebar-brand-sub">RAG Summarizer &amp; Citation QA</div>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
         page = st.radio(
-            "Select Section",
-            options=[
-                "Home Dashboard",
-                "Document Upload",
-                "Document Summary",
-                "Key Takeaways",
-                "Ask AI",
-                "Citation Viewer",
-                "Document History",
-                "About Project",
-            ],
+            "Workspace",
+            options=_NAV_PAGES,
+            key="nav_page",
             label_visibility="collapsed",
         )
 
         st.divider()
-        st.markdown("### Pipeline Settings")
-        strategy = st.selectbox(
-            "Chunking Strategy",
-            options=["recursive", "fixed_size", "sentence"],
-            index=0,
-        )
-        chunk_size = st.slider("Chunk Size (chars)", 250, 2000, 800, 50)
-        chunk_overlap = st.slider(
-            "Chunk Overlap (chars)",
-            0,
-            min(400, chunk_size - 50),
-            min(120, chunk_size - 50),
-            20,
-        )
-        top_k = st.slider("Top-K Retrieved Chunks", 1, 10, 4, 1)
+        with st.expander("Pipeline Settings", expanded=False):
+            strategy = st.selectbox(
+                "Chunking Strategy",
+                options=["recursive", "fixed_size", "sentence"],
+                index=0,
+            )
+            chunk_size = st.slider("Chunk Size (chars)", 250, 2000, 800, 50)
+            chunk_overlap = st.slider(
+                "Chunk Overlap (chars)",
+                0,
+                min(400, chunk_size - 50),
+                min(120, chunk_size - 50),
+                20,
+            )
+            top_k = st.slider("Top-K Retrieved Chunks", 1, 10, 4, 1)
 
         pipeline.reconfigure_chunking(
             strategy=strategy,
@@ -796,7 +935,6 @@ def main() -> None:
             chunk_overlap=chunk_overlap,
         )
 
-        st.divider()
         st.caption(
             f"Embedder: `{pipeline.embedder.active_backend}` · "
             f"Store: `{pipeline.vector_store.backend_name}`"
